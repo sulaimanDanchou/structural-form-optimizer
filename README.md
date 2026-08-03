@@ -85,45 +85,6 @@ next step is to move `/api/optimize` onto a background task queue (e.g.
 Celery/RQ or FastAPI `BackgroundTasks` + polling, or a websocket that
 streams frames as they're computed) instead of blocking the request.
 
-## Deploying
-
-### Option A — Docker (any host: Fly.io, Railway, a VM, etc.)
-
-Build from the **repo root** (the Dockerfile copies both `backend/` and
-`frontend/`):
-
-```bash
-docker build -f backend/Dockerfile -t structural-form-optimizer .
-docker run -p 8000:8000 structural-form-optimizer
-```
-
-### Option B — Render.com
-
-This repo includes a `render.yaml` blueprint. Push to GitHub, then in Render:
-**New → Blueprint**, point it at the repo, and it will pick up the build/start
-commands automatically. Or configure a Web Service manually:
-
-- Build command: `pip install -r backend/requirements.txt`
-- Start command: `cd backend && uvicorn main:app --host 0.0.0.0 --port $PORT`
-
-### Option C — Railway / Heroku-style platforms
-
-The included `Procfile` (`web: cd backend && uvicorn main:app --host 0.0.0.0
---port $PORT`) works as-is on any platform that reads a Procfile.
-
-### Splitting frontend and backend
-
-If you'd rather host the frontend separately (Netlify, Vercel, GitHub
-Pages) and point it at a backend hosted elsewhere:
-
-1. Deploy `backend/` on its own (any option above).
-2. Set the backend's `ALLOWED_ORIGINS` env var to your frontend's origin
-   (comma-separated for multiple), e.g. `https://your-frontend.netlify.app`.
-3. In `frontend/index.html`, change the inline `window.API_BASE = ""` line
-   to your backend's full URL, e.g.
-   `window.API_BASE = "https://your-backend.onrender.com";`
-4. Deploy `frontend/` as a static site (it's plain HTML/CSS/JS, no build
-   step required).
 
 ## Configuration
 
